@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Demo · Obra Clara</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&display=swap" rel="stylesheet" />
+<style>
+:root{--papel:#f6f2ea;--tinta:#1d1b18;--suave:#6b655c;--linea:#e3dccf;--ladrillo:#c2552d;--ladrillo-claro:#f3d9cc;--verde:#2f6b4f;--verde-claro:#d8eadf;--amarillo:#fff4d6;--tarjeta:#fffdf8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--papel:#15140f;--tinta:#f1ece2;--suave:#a59e92;--linea:#2c2a24;--ladrillo:#e0764d;--ladrillo-claro:#3a2219;--verde:#6fbf95;--verde-claro:#1d3328;--amarillo:#3a3218;--tarjeta:#1d1c17}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--papel);color:var(--tinta);font:400 16px/1.5 "Inter Tight",system-ui,sans-serif}
+.barra-demo{background:var(--ladrillo);color:#fff;font-size:14px;padding:9px 16px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;text-align:center}
+.barra-demo a{color:#fff;font-weight:600}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 40px)}
+aside{border-right:1px solid var(--linea);padding:20px 14px}
+.logo{font-weight:800;font-size:18px;margin:0 8px 22px}
+aside button{display:flex;width:100%;gap:10px;align-items:center;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--tinta);font:inherit;cursor:pointer;text-align:left}
+aside button.on{background:var(--ladrillo-claro);font-weight:600}
+main{padding:28px;max-width:960px}
+h1{font-size:28px;letter-spacing:-.02em;margin-bottom:4px}
+.sub{color:var(--suave);margin-bottom:22px}
+.tarjetas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.t{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:14px}
+.t small{color:var(--suave);font-size:13px}.t b{display:block;font-size:22px}
+.lista{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+.fila{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--linea);flex-wrap:wrap}
+.fila:first-child{border-top:0}
+.fila .folio{font-weight:800;color:var(--ladrillo);width:52px}
+.fila .txt{flex:1;min-width:180px}.fila .txt small{display:block;color:var(--suave);font-size:13px}
+.monto{font-weight:600;font-variant-numeric:tabular-nums}
+.chip{font-size:12px;padding:4px 10px;border-radius:999px;font-weight:600}
+.chip.p{background:var(--amarillo)}.chip.a{background:var(--verde-claro);color:var(--verde)}.chip.f{background:var(--linea)}
+.btn{padding:9px 14px;border-radius:999px;border:1.5px solid var(--tinta);background:none;color:var(--tinta);font:600 14px "Inter Tight",sans-serif;cursor:pointer}
+.btn.lleno{background:var(--tinta);color:var(--papel)}
+.aviso{background:var(--amarillo);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+form{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:18px;display:grid;gap:12px;margin-bottom:18px}
+label{font-size:13px;color:var(--suave);display:grid;gap:4px}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--linea);border-radius:10px;background:var(--papel);color:var(--tinta)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tip{position:fixed;right:18px;bottom:18px;max-width:300px;background:var(--tinta);color:var(--papel);border-radius:16px;padding:16px 18px;font-size:14px;box-shadow:0 20px 40px -20px #000}
+.tip b{display:block;margin-bottom:4px}.tip button{margin-top:10px;background:var(--papel);color:var(--tinta);border:0;border-radius:999px;padding:6px 12px;font:600 13px inherit;cursor:pointer}
+.partidas{display:grid;gap:8px}.ph,.pf{display:grid;grid-template-columns:minmax(0,3fr) 80px 80px 120px 34px;gap:8px;align-items:center}
+.ph{font-size:12px;color:var(--suave)}.pf input,.pf select{min-width:0;width:100%}
+.quitar{border:0;background:none;color:var(--suave);font-size:22px;cursor:pointer}
+.resumen{align-self:end;padding:10px 0;font-variant-numeric:tabular-nums}
+.acciones{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.doc{background:#fff;color:#1d1b18;border:1px solid var(--linea);border-radius:6px;padding:36px;display:grid;gap:22px;max-width:780px}
+.doc header{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:3px solid #c2552d;padding-bottom:16px}
+.doc .marca{font-size:20px;display:block}.doc small{display:block;color:#6b655c;font-size:12.5px}
+.doc .nro{text-align:right}.doc .nro b{font-size:24px;color:#c2552d;display:block}
+.doc .tabla{overflow-x:auto}.doc table{width:100%;border-collapse:collapse;font-size:14px}
+.doc th{text-align:left;font-size:12px;color:#6b655c;border-bottom:1px solid #e3dccf;padding:8px 6px}
+.doc td{padding:9px 6px;border-bottom:1px solid #f0ebe1}.doc .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.doc .totales{justify-self:end;display:grid;grid-template-columns:auto auto;gap:6px 28px;font-variant-numeric:tabular-nums}
+.doc .totales b{text-align:right}.doc .tot{font-size:18px;border-top:2px solid #1d1b18;padding-top:6px}
+.doc .cond{font-size:13px;color:#6b655c}
+.foco{position:relative;z-index:5;box-shadow:0 0 0 4px var(--ladrillo),0 0 0 10px var(--ladrillo-claro);border-radius:12px;animation:latido 1.4s ease-in-out infinite}
+@keyframes latido{50%{box-shadow:0 0 0 4px var(--ladrillo),0 0 0 16px transparent}}
+@media (prefers-reduced-motion:reduce){.foco{animation:none}}
+[hidden]{display:none!important}
+.bienvenida{position:fixed;inset:0;background:#1d1b18aa;display:grid;place-items:center;padding:16px;z-index:50}
+.bv-caja{background:var(--tarjeta);border-radius:20px;padding:28px;max-width:520px;width:100%;display:grid;gap:14px;box-shadow:0 30px 60px -20px #000}
+.bv-caja h2{font-size:26px;letter-spacing:-.02em}.bv-caja .sub{margin:0}
+.bv-pasos{display:grid;gap:10px;padding-left:22px;line-height:1.45}.bv-pasos li::marker{color:var(--ladrillo);font-weight:800}
+.bv-botones{display:flex;gap:10px;flex-wrap:wrap}.bv-nota{font-size:13px}
+@media print{.barra-demo,aside,.no-imprimir,.tip,.bienvenida{display:none!important}.app{display:block}main{padding:0;max-width:none}.doc{border:0;padding:0}body{background:#fff}}
+@media (max-width:760px){.ph{display:none}.pf{grid-template-columns:1fr 1fr;border-bottom:1px solid var(--linea);padding-bottom:8px}.pf input:first-child{grid-column:1/-1}.doc{padding:20px}.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--linea);padding:10px}aside .logo{display:none}aside button{width:auto;white-space:nowrap}main{padding:18px 16px}.tarjetas{grid-template-columns:1fr 1fr}.dos{grid-template-columns:1fr}.tip{left:16px;right:16px;max-width:none}}
+</style>
+</head>
+<body>
+<div class="barra-demo"><span>Estás en la DEMO: constructora de mentira, nada se guarda.</span> <a href="index.html">Volver</a></div>
+<div class="app">
+  <aside id="menu"></aside>
+  <main id="vista"></main>
+</div>
+<div class="tip" id="tip" hidden></div>
+<div class="bienvenida" id="bienvenida" role="dialog" aria-labelledby="bv-titulo">
+  <div class="bv-caja">
+    <h2 id="bv-titulo">Así funciona Obra Clara</h2>
+    <p class="sub">Todo lo de una obra, desde que cotizas hasta que cobras, en un solo lugar.</p>
+    <ol class="bv-pasos">
+      <li><b>Le mandas el presupuesto</b> a tu cliente, ya listo en PDF.</li>
+      <li><b>El cliente dice que sí</b> y te manda su orden de compra: la anotas con un botón.</li>
+      <li><b>Cobras:</b> emites la factura y no se te queda ninguna sin cobrar.</li>
+      <li><b>Tu contadora</b> ve sola el impuesto del mes, sin pedirte papeles.</li>
+    </ol>
+    <div class="bv-botones"><button class="btn lleno" onclick="empezarTour()">Muéstrame cómo (1 minuto)</button>
+      <button class="btn" onclick="sinTour()">Prefiero mirar solo</button></div>
+    <p class="sub bv-nota">Es una demo: la constructora es de mentira y nada se guarda.</p>
+  </div>
+</div>
+<script>
+// Datos inventados (constructora de ejemplo). Todo vive en memoria: recargar la página lo reinicia.
+const IVA = 0.19, PPM = 0.01;
+const EJEMPLO_EMPRESA = { nombre: "Constructora Los Aromos (ejemplo)", rut: "76.000.000-0", direccion: "Av. Los Aromos 123, Rancagua", telefono: "", correo: "",
+  condiciones: "validez 15 días · 50 % al inicio y 50 % contra entrega · plazo a coordinar con el cliente." };
+let D = {
+  datos: { ...EJEMPLO_EMPRESA },
+  empresa: "Constructora Los Aromos (ejemplo)",
+  folio: 128,
+  presupuestos: [
+    { folio: 127, fecha: "2026-11-18", cliente: "Inmobiliaria Cerro Azul", persona: "Jefa de mantención", asunto: "Reparación de muro perimetral", iva: true, estado: "aprobado", oc: "4500-882",
+      items: [{ d: "Demolición y retiro de muro dañado", c: 12, u: "m²", p: 45000 }, { d: "Muro de albañilería nuevo", c: 12, u: "m²", p: 95000 }, { d: "Estuco y pintura", c: 12, u: "m²", p: 17500 }] },
+    { folio: 126, fecha: "2026-11-20", cliente: "Colegio Los Pinos", persona: "Administrador", asunto: "Cambio de canaletas", iva: true, estado: "pendiente", oc: "",
+      items: [{ d: "Retiro de canaletas antiguas", c: 40, u: "ml", p: 4000 }, { d: "Canaleta de zinc-alum instalada", c: 40, u: "ml", p: 12000 }] },
+    { folio: 125, fecha: "2026-11-04", cliente: "Inmobiliaria Cerro Azul", persona: "Encargado de bodega", asunto: "Pintura de bodega", iva: true, estado: "facturado", oc: "4500-861",
+      items: [{ d: "Pintura de muros interiores (2 manos)", c: 280, u: "m²", p: 3500 }] },
+  ],
+  facturas: [{ numero: 1042, folio: 125, neto: 980000, mes: "2026-11" }],
+};
+const CLAVE = "obraclara-v1";
+const INICIAL = JSON.stringify(D);
+try { const g = localStorage.getItem(CLAVE); if (g) D = JSON.parse(g); } catch (e) { /* sin almacenamiento: sigue en memoria */ }
+let guardado = false;
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(D)); guardado = true; } catch (e) { guardado = false; }
+  const b = document.querySelector(".barra-demo span");
+  if (b) b.textContent = guardado ? "Tus datos se guardan en este navegador (en este equipo)." : "Estás en la DEMO: nada se guarda.";
+}
+const mesActual = () => new Date().toISOString().slice(0, 7);
+const nombreMes = (m) => new Date(m + "-15T12:00").toLocaleDateString("es-CL", { month: "long" });
+const $ = (s) => document.querySelector(s);
+const pesos = (n) => "$" + Math.round(n).toLocaleString("es-CL");
+function neto(items) { return items.reduce((s, i) => s + i.c * i.p, 0); }
+D.presupuestos.forEach((p) => (p.neto = neto(p.items)));
+const total = (p) => p.neto * (p.iva ? 1 + IVA : 1);
+const fechaLarga = (f) => new Date(f + "T12:00").toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
+const UNIDADES = ["m²", "ml", "m³", "un", "gl", "kg", "día"];
+let vista = "inicio", pasoTip = 0, verFolio = null;
+
+pasoTip = 99; // el tour parte solo si la persona lo pide en la bienvenida
+// Cada paso: [título, texto según la pantalla, a qué botón apuntar]. Palabras simples: es para gente que no es contadora.
+function pasoActual() {
+  if (pasoTip === 0) return vista === "nuevo"
+    ? ["Paso 1 de 4 · El presupuesto", "Escribe el trabajo línea por línea (qué, cuánto y a qué precio). La cuenta se hace sola. Después aprieta «Crear presupuesto».", "form .btn.lleno"]
+    : ["Paso 1 de 4 · El presupuesto", "Empieza por lo que le mandas a tu cliente: aprieta «Nuevo».", 'aside button[data-v="nuevo"]'];
+  if (pasoTip === 1) return ["Paso 2 de 4 · El cliente dijo que sí", "Tu presupuesto quedó arriba. Cuando el cliente acepte y te mande su orden de compra, aprieta «Anotar OC». Con «Ver» lo puedes mandar en PDF.", 'button[onclick^="anotarOc"]'];
+  if (pasoTip === 2) return vista === "facturas"
+    ? ["Paso 3 de 4 · Cobrar", "Aquí está lo que ya te aprobaron y falta cobrar. Aprieta «Emitir factura».", 'button[onclick^="emitir"]']
+    : ["Paso 3 de 4 · Cobrar", "Ahora toca cobrar. Entra a «Facturas».", 'aside button[data-v="facturas"]'];
+  if (pasoTip === 3) return ["Paso 4 de 4 · Tu contadora", "Listo. Esto es lo que ve tu contadora: el impuesto del mes (PPM) sale solo de tus facturas. Nadie tuvo que sumar nada.", ".tarjetas"];
+  return null;
+}
+function tip() {
+  const t = $("#tip");
+  document.querySelectorAll(".foco").forEach((e) => e.classList.remove("foco"));
+  const p = pasoActual();
+  if (!p) { t.hidden = true; return; }
+  t.hidden = false;
+  const ultimo = pasoTip === 3;
+  t.innerHTML = `<b>${p[0]}</b>${p[1]}<br><button onclick="pasoTip=99;tip()">${ultimo ? "Terminar" : "Saltar el tour"}</button>`;
+  const obj = document.querySelector(p[2]);
+  if (obj) { obj.classList.add("foco"); obj.scrollIntoView({ block: "center", behavior: "smooth" }); }
+}
+function empezarTour() { $("#bienvenida").hidden = true; pasoTip = 0; ir("inicio"); }
+function sinTour() { $("#bienvenida").hidden = true; pasoTip = 99; tip(); }
+
+function menu() {
+  const items = [["inicio", "🏠 Inicio"], ["nuevo", "＋ Nuevo"], ["facturas", "🧾 Facturas"], ["ppm", "📊 PPM"], ["empresa", "🏗️ Mi empresa"]];
+  $("#menu").innerHTML = `<div class="logo">Obra Clara</div>` +
+    items.map(([k, t]) => `<button data-v="${k}" class="${vista === k ? "on" : ""}" onclick="ir('${k}')">${t}</button>`).join("");
+}
+function ir(v) { vista = v; menu(); pintar(); tip(); }
+
+function fila(p) {
+  const chip = { pendiente: ["p", "Esperando OC"], aprobado: ["a", "OC " + p.oc], facturado: ["f", "Facturado"] }[p.estado];
+  const boton = p.estado === "pendiente" ? `<button class="btn" onclick="anotarOc(${p.folio})">Anotar OC</button>` : "";
+  const ver = `<button class="btn" onclick="verDoc(${p.folio})">Ver</button>`;
+  return `<div class="fila"><span class="folio">${p.folio}</span><span class="txt">${p.asunto}<small>${p.cliente} · ${p.persona}</small></span>
+    <span class="monto">${pesos(total(p))}</span><span class="chip ${chip[0]}">${chip[1]}</span>${ver}${boton}</div>`;
+}
+
+function pintar() {
+  const v = $("#vista"), P = D.presupuestos;
+  if (vista === "inicio") {
+    const esperando = P.filter((p) => p.estado === "pendiente"), porEmitir = P.filter((p) => p.estado === "aprobado");
+    v.innerHTML = `<h1>Presupuestos</h1><p class="sub">${D.datos.nombre}</p>
+      <div class="tarjetas"><div class="t"><small>Esperando OC</small><b>${esperando.length}</b></div>
+      <div class="t"><small>Por emitir</small><b>${pesos(porEmitir.reduce((s, p) => s + total(p), 0))}</b></div>
+      <div class="t"><small>Presupuestos</small><b>${P.length}</b></div></div>
+      <div class="lista">${P.map(fila).join("")}</div>`;
+  }
+  if (vista === "nuevo") {
+    v.innerHTML = `<h1>Nuevo presupuesto</h1><p class="sub">Folio sugerido: ${D.folio}</p>
+      <form onsubmit="crear(event)">
+        <div class="dos"><label>Cliente<input name="cliente" required value="Colegio Los Pinos"></label>
+        <label>Persona que lo pidió<input name="persona" value="Administrador"></label></div>
+        <label>Asunto<input name="asunto" required placeholder="Ej: reparación de techo"></label>
+        <div class="partidas"><div class="ph"><span>Partida</span><span>Cant.</span><span>Unidad</span><span>Precio unit.</span><span></span></div>
+          <div id="filas-partidas"></div>
+          <div><button type="button" class="btn" onclick="agregarPartida()">+ Agregar partida</button></div></div>
+        <div class="dos"><label>IVA<select name="iva" onchange="recalcular()"><option value="1">Con IVA (19%)</option><option value="0">Sin IVA</option></select></label>
+        <div class="resumen" id="resumen"></div></div>
+        <div><button class="btn lleno">Crear presupuesto</button></div>
+      </form>`;
+    agregarPartida("Retiro de material antiguo", 1, "gl", 150000); agregarPartida("", "", "m²", "");
+  }
+  if (vista === "doc") {
+    const p = P.find((x) => x.folio === verFolio);
+    const iva = p.iva ? p.neto * IVA : 0;
+    v.innerHTML = `<div class="no-imprimir acciones"><button class="btn" onclick="ir('inicio')">← Volver</button>
+        <button class="btn lleno" onclick="window.print()">Imprimir o guardar PDF</button></div>
+      <article class="doc">
+        <header><div><b class="marca">${esc(D.datos.nombre)}</b><small>${[D.datos.rut && "RUT " + esc(D.datos.rut), esc(D.datos.direccion), esc(D.datos.telefono), esc(D.datos.correo)].filter(Boolean).join(" · ")}</small></div>
+          <div class="nro"><small>PRESUPUESTO</small><b>N° ${p.folio}</b><small>${fechaLarga(p.fecha)}</small></div></header>
+        <p><b>Señores:</b> ${p.cliente}<br><b>Atención:</b> ${p.persona}<br><b>Asunto:</b> ${p.asunto}</p>
+        <div class="tabla"><table><thead><tr><th>Partida</th><th class="n">Cant.</th><th>Un.</th><th class="n">P. unitario</th><th class="n">Total</th></tr></thead>
+          <tbody>${p.items.map((i) => `<tr><td>${i.d}</td><td class="n">${i.c.toLocaleString("es-CL")}</td><td>${i.u}</td><td class="n">${pesos(i.p)}</td><td class="n">${pesos(i.c * i.p)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="totales"><span>Neto</span><b>${pesos(p.neto)}</b>
+          <span>${p.iva ? "IVA 19 %" : "Sin IVA"}</span><b>${pesos(iva)}</b>
+          <span class="tot">Total</span><b class="tot">${pesos(p.neto + iva)}</b></div>
+        <p class="cond"><b>Condiciones:</b> ${esc(D.datos.condiciones)}</p>
+      </article>`;
+  }
+  if (vista === "empresa") {
+    const d = D.datos;
+    v.innerHTML = `<h1>Mi empresa</h1><p class="sub">Esto sale arriba de cada presupuesto que mandas.</p>
+      <form onsubmit="guardarEmpresa(event)">
+        <label>Nombre de la constructora<input name="nombre" required value="${esc(d.nombre)}"></label>
+        <div class="dos"><label>RUT<input name="rut" value="${esc(d.rut)}" placeholder="76.123.456-7"></label>
+        <label>Teléfono<input name="telefono" value="${esc(d.telefono)}" placeholder="+56 9 1234 5678"></label></div>
+        <div class="dos"><label>Dirección<input name="direccion" value="${esc(d.direccion)}"></label>
+        <label>Correo<input name="correo" type="email" value="${esc(d.correo)}"></label></div>
+        <label>Condiciones que van al final del presupuesto<input name="condiciones" value="${esc(d.condiciones)}"></label>
+        <div><button class="btn lleno">Guardar</button> <span id="ok-empresa" class="sub"></span></div>
+      </form>
+      <div class="aviso"><b>¿Quieres partir de cero con tus propios presupuestos?</b><br>Borra los ejemplos y deja solo tus datos.
+        <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="partirDeCero()">Borrar ejemplos</button>
+        <button class="btn" onclick="volverAlEjemplo()">Volver a la demo de ejemplo</button></div></div>`;
+  }
+  if (vista === "facturas") {
+    const pend = P.filter((p) => p.estado === "aprobado");
+    v.innerHTML = `<h1>Facturas</h1><p class="sub">Lo que tiene OC y no tiene factura aparece primero.</p>
+      ${pend.map((p) => `<div class="aviso"><b>Llegó la OC ${p.oc}: falta la factura</b><br>Presupuesto ${p.folio} · ${p.cliente} · ${pesos(total(p))}
+        <div style="margin-top:10px"><button class="btn lleno" onclick="emitir(${p.folio})">Emitir factura</button></div></div>`).join("")}
+      <div class="lista">${D.facturas.map((f) => `<div class="fila"><span class="folio">N° ${f.numero}</span><span class="txt">Presupuesto ${f.folio}<small>${f.mes}</small></span><span class="monto">${pesos(f.neto)} neto</span></div>`).join("")}</div>`;
+  }
+  if (vista === "ppm") {
+    const neto = D.facturas.filter((f) => f.mes === mesActual()).reduce((s, f) => s + f.neto, 0);
+    v.innerHTML = `<h1>PPM de ${nombreMes(mesActual())}</h1><p class="sub">Sale solo de las facturas emitidas en el mes.</p>
+      <div class="tarjetas"><div class="t"><small>Ventas netas</small><b>${pesos(neto)}</b></div>
+      <div class="t"><small>Tasa (ejemplo)</small><b>${(PPM * 100).toLocaleString("es-CL",{minimumFractionDigits:1})} %</b></div>
+      <div class="t"><small>PPM a pagar</small><b>${pesos(neto * PPM)}</b></div></div>
+      <p class="sub">Sale de ${D.facturas.filter((f) => f.mes === mesActual()).length} factura(s). La tasa real la define tu contadora.</p>`;
+  }
+}
+
+function crear(e) {
+  e.preventDefault();
+  const f = new FormData(e.target), items = leerPartidas();
+  if (!items.length) { $("#resumen").innerHTML = "<b>Agrega al menos una partida con cantidad y precio.</b>"; return; }
+  D.presupuestos.unshift({ folio: D.folio++, fecha: new Date().toISOString().slice(0, 10), cliente: f.get("cliente"), persona: f.get("persona") || "Sin persona",
+    asunto: f.get("asunto"), items, neto: neto(items), iva: f.get("iva") === "1", estado: "pendiente", oc: "" });
+  if (pasoTip === 0) pasoTip = 1;
+  guardar(); ir("inicio");
+}
+function agregarPartida(d = "", c = "", u = "m²", pr = "") {
+  const div = document.createElement("div"); div.className = "pf";
+  div.innerHTML = `<input aria-label="Partida" value="${d}" placeholder="Ej: cambio de planchas de zinc">
+    <input aria-label="Cantidad" type="number" min="0" step="any" value="${c}" oninput="recalcular()">
+    <select aria-label="Unidad">${UNIDADES.map((x) => `<option ${x === u ? "selected" : ""}>${x}</option>`).join("")}</select>
+    <input aria-label="Precio unitario" type="number" min="0" value="${pr}" oninput="recalcular()">
+    <button type="button" class="quitar" aria-label="Quitar partida" onclick="this.parentElement.remove();recalcular()">×</button>`;
+  $("#filas-partidas").appendChild(div); recalcular();
+}
+function leerPartidas() {
+  return [...document.querySelectorAll("#filas-partidas .pf")].map((r) => {
+    const [d, c, u, p] = r.querySelectorAll("input,select");
+    return { d: d.value.trim() || "Partida", c: Number(c.value), u: u.value, p: Number(p.value) };
+  }).filter((i) => i.c > 0 && i.p > 0);
+}
+function recalcular() {
+  const n = neto(leerPartidas()), conIva = document.querySelector('select[name="iva"]')?.value !== "0";
+  $("#resumen").innerHTML = `Neto <b>${pesos(n)}</b> · Total <b>${pesos(conIva ? n * (1 + IVA) : n)}</b>`;
+}
+function verDoc(folio) { verFolio = folio; ir("doc"); }
+function anotarOc(folio) {
+  const p = D.presupuestos.find((x) => x.folio === folio);
+  p.estado = "aprobado"; p.oc = "4500-" + (900 + Math.floor(Math.random() * 99));
+  if (pasoTip === 1) pasoTip = 2;
+  guardar(); pintar(); tip();
+}
+function emitir(folio) {
+  const p = D.presupuestos.find((x) => x.folio === folio);
+  p.estado = "facturado";
+  D.facturas.unshift({ numero: (D.facturas[0]?.numero || 1000) + 1, folio, neto: p.neto, mes: mesActual() });
+  if (pasoTip === 2) pasoTip = 3;
+  guardar(); ir("ppm"); tip();
+}
+function esc(x) { return String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function guardarEmpresa(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  D.datos = Object.fromEntries(["nombre", "rut", "direccion", "telefono", "correo", "condiciones"].map((k) => [k, String(f.get(k) || "").trim()]));
+  guardar(); $("#ok-empresa").textContent = guardado ? "Guardado." : "Guardado solo mientras la página esté abierta.";
+}
+function partirDeCero() { D.presupuestos = []; D.facturas = []; D.folio = 1; guardar(); ir("inicio"); }
+function volverAlEjemplo() { D = JSON.parse(INICIAL); try { localStorage.removeItem(CLAVE); } catch (e) {} ir("inicio"); }
+try { if (localStorage.getItem(CLAVE)) { guardado = true; $("#bienvenida").hidden = true; } } catch (e) {}
+menu(); pintar();
+if (guardado) { const b = document.querySelector(".barra-demo span"); if (b) b.textContent = "Tus datos se guardan en este navegador (en este equipo)."; }
+</script>
+</body>
+</html>
