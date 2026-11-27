@@ -55,6 +55,11 @@ input,select{font:inherit;padding:10px 12px;border:1px solid var(--linea);border
 .doc .totales{justify-self:end;display:grid;grid-template-columns:auto auto;gap:6px 28px;font-variant-numeric:tabular-nums}
 .doc .totales b{text-align:right}.doc .tot{font-size:18px;border-top:2px solid #1d1b18;padding-top:6px}
 .doc .cond{font-size:13px;color:#6b655c}
+.sii{margin-top:20px;max-width:780px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:18px;display:grid;gap:10px}
+.sii h2{font-size:18px}.sii .sub{margin:0}
+.cp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;align-items:center;border-top:1px solid var(--linea);padding-top:8px}
+.cp span{color:var(--suave);font-size:13px}.cp b{font-weight:600;overflow-wrap:anywhere}
+@media (max-width:760px){.cp{grid-template-columns:1fr auto}.cp span{grid-column:1/-1}}
 .foco{position:relative;z-index:5;box-shadow:0 0 0 4px var(--ladrillo),0 0 0 10px var(--ladrillo-claro);border-radius:12px;animation:latido 1.4s ease-in-out infinite}
 @keyframes latido{50%{box-shadow:0 0 0 4px var(--ladrillo),0 0 0 16px transparent}}
 @media (prefers-reduced-motion:reduce){.foco{animation:none}}
@@ -204,14 +209,15 @@ function pintar() {
       <article class="doc">
         <header><div><b class="marca">${esc(D.datos.nombre)}</b><small>${[D.datos.rut && "RUT " + esc(D.datos.rut), esc(D.datos.direccion), esc(D.datos.telefono), esc(D.datos.correo)].filter(Boolean).join(" · ")}</small></div>
           <div class="nro"><small>PRESUPUESTO</small><b>N° ${p.folio}</b><small>${fechaLarga(p.fecha)}</small></div></header>
-        <p><b>Señores:</b> ${p.cliente}<br><b>Atención:</b> ${p.persona}<br><b>Asunto:</b> ${p.asunto}</p>
+        <p><b>Señores:</b> ${esc(p.cliente)}<br><b>Atención:</b> ${esc(p.persona)}<br><b>Asunto:</b> ${esc(p.asunto)}</p>
         <div class="tabla"><table><thead><tr><th>Partida</th><th class="n">Cant.</th><th>Un.</th><th class="n">P. unitario</th><th class="n">Total</th></tr></thead>
-          <tbody>${p.items.map((i) => `<tr><td>${i.d}</td><td class="n">${i.c.toLocaleString("es-CL")}</td><td>${i.u}</td><td class="n">${pesos(i.p)}</td><td class="n">${pesos(i.c * i.p)}</td></tr>`).join("")}</tbody></table></div>
+          <tbody>${p.items.map((i) => `<tr><td>${esc(i.d)}</td><td class="n">${i.c.toLocaleString("es-CL")}</td><td>${i.u}</td><td class="n">${pesos(i.p)}</td><td class="n">${pesos(i.c * i.p)}</td></tr>`).join("")}</tbody></table></div>
         <div class="totales"><span>Neto</span><b>${pesos(p.neto)}</b>
           <span>${p.iva ? "IVA 19 %" : "Sin IVA"}</span><b>${pesos(iva)}</b>
           <span class="tot">Total</span><b class="tot">${pesos(p.neto + iva)}</b></div>
         <p class="cond"><b>Condiciones:</b> ${esc(D.datos.condiciones)}</p>
-      </article>`;
+      </article>
+      ${p.estado === "pendiente" ? "" : panelSii(p)}`;
   }
   if (vista === "empresa") {
     const d = D.datos;
@@ -274,6 +280,26 @@ function recalcular() {
   const n = neto(leerPartidas()), conIva = document.querySelector('select[name="iva"]')?.value !== "0";
   $("#resumen").innerHTML = `Neto <b>${pesos(n)}</b> · Total <b>${pesos(conIva ? n * (1 + IVA) : n)}</b>`;
 }
+// Plan base: dejar la factura lista para emitirla GRATIS en el sistema del SII, copiando cada dato en orden.
+function filaCopia(etiqueta, valor) {
+  return `<div class="cp"><span>${etiqueta}</span><b>${esc(valor)}</b><button type="button" class="btn" onclick="copiar(this, ${JSON.stringify(String(valor)).replace(/"/g, "&quot;")})">Copiar</button></div>`;
+}
+function panelSii(p) {
+  return `<section class="sii no-imprimir"><h2>Para emitir en el SII (gratis)</h2>
+    <p class="sub">Entra a sii.cl → Servicios online → Factura electrónica → Sistema de facturación gratuito del SII → Emitir documento → Factura electrónica. Copia cada dato en el mismo orden.</p>
+    <label>RUT del cliente<input id="rutCli" value="${esc(p.rutCliente || "")}" placeholder="76.123.456-7" onchange="guardarRutCli(${p.folio}, this.value)"></label>
+    ${filaCopia("Razón social del cliente", p.cliente)}
+    ${p.items.map((i, k) => filaCopia(`Ítem ${k + 1} · descripción`, i.d) + filaCopia(`Ítem ${k + 1} · cantidad`, i.c) + filaCopia(`Ítem ${k + 1} · precio unitario`, i.p)).join("")}
+    ${filaCopia("Monto neto (para revisar)", p.neto)}
+    ${p.oc ? filaCopia("Orden de compra (referencia)", p.oc) : ""}
+    <p class="sub">El SII calcula el IVA y el total solo. Después vuelve aquí y aprieta «Emitir factura» en Facturas para que quede registrada y cuente en el PPM.</p></section>`;
+}
+function copiar(btn, texto) {
+  const listo = () => { btn.textContent = "Copiado"; setTimeout(() => (btn.textContent = "Copiar"), 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(texto).then(listo, () => { btn.textContent = texto; });
+  else btn.textContent = texto;
+}
+function guardarRutCli(folio, v) { const p = D.presupuestos.find((x) => x.folio === folio); p.rutCliente = v.trim(); guardar(); }
 function verDoc(folio) { verFolio = folio; ir("doc"); }
 function anotarOc(folio) {
   const p = D.presupuestos.find((x) => x.folio === folio);
