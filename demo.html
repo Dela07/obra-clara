@@ -171,7 +171,7 @@ function ir(v) { vista = v; menu(); pintar(); tip(); }
 function fila(p) {
   const chip = { pendiente: ["p", "Esperando OC"], aprobado: ["a", "OC " + p.oc], facturado: ["f", "Facturado"] }[p.estado];
   const boton = p.estado === "pendiente" ? `<button class="btn" onclick="anotarOc(${p.folio})">Anotar OC</button>` : "";
-  const ver = `<button class="btn" onclick="verDoc(${p.folio})">Ver</button>`;
+  const ver = `<button class="btn" onclick="verDoc(${p.folio})">Ver</button><button class="btn" onclick="duplicar(${p.folio})" title="Crear uno nuevo con las mismas partidas">Duplicar</button>`;
   return `<div class="fila"><span class="folio">${p.folio}</span><span class="txt">${p.asunto}<small>${p.cliente} · ${p.persona}</small></span>
     <span class="monto">${pesos(total(p))}</span><span class="chip ${chip[0]}">${chip[1]}</span>${ver}${boton}</div>`;
 }
@@ -319,6 +319,12 @@ function descargarContadora() {
   a.download = `obra-clara-facturas-${mes}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
 function verDoc(folio) { verFolio = folio; ir("doc"); }
+// Copia las partidas en un presupuesto nuevo (pendiente, fecha de hoy) para no armar trabajos parecidos desde cero
+function duplicar(folio) {
+  const o = D.presupuestos.find((x) => x.folio === folio);
+  const n = { ...JSON.parse(JSON.stringify(o)), folio: D.folio++, fecha: new Date().toISOString().slice(0, 10), estado: "pendiente", oc: "", asunto: o.asunto + " (copia)" };
+  delete n.rutCliente; D.presupuestos.unshift(n); guardar(); verFolio = n.folio; ir("doc");
+}
 function anotarOc(folio) {
   const p = D.presupuestos.find((x) => x.folio === folio);
   p.estado = "aprobado"; p.oc = "4500-" + (900 + Math.floor(Math.random() * 99));
