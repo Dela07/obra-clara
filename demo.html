@@ -248,7 +248,8 @@ function pintar() {
       <div class="tarjetas"><div class="t"><small>Ventas netas</small><b>${pesos(neto)}</b></div>
       <div class="t"><small>Tasa (ejemplo)</small><b>${(PPM * 100).toLocaleString("es-CL",{minimumFractionDigits:1})} %</b></div>
       <div class="t"><small>PPM a pagar</small><b>${pesos(neto * PPM)}</b></div></div>
-      <p class="sub">Sale de ${D.facturas.filter((f) => f.mes === mesActual()).length} factura(s). La tasa real la define tu contadora.</p>`;
+      <p class="sub">Sale de ${D.facturas.filter((f) => f.mes === mesActual()).length} factura(s). La tasa real la define tu contadora.</p>
+      <button class="btn lleno" onclick="descargarContadora()">Descargar para tu contadora (Excel)</button>`;
   }
 }
 
@@ -300,6 +301,23 @@ function copiar(btn, texto) {
   else btn.textContent = texto;
 }
 function guardarRutCli(folio, v) { const p = D.presupuestos.find((x) => x.folio === folio); p.rutCliente = v.trim(); guardar(); }
+// Planilla del mes para la contadora (CSV con «;» y BOM: Excel en español lo abre directo con tildes)
+function descargarContadora() {
+  const mes = mesActual(), fs = D.facturas.filter((f) => f.mes === mes);
+  const filas = [["N° factura", "Presupuesto", "Cliente", "RUT cliente", "Asunto", "Neto", "IVA", "Total", "Orden de compra", "Mes"]];
+  fs.forEach((f) => {
+    const p = D.presupuestos.find((x) => x.folio === f.folio) || {};
+    const iva = p.iva === false ? 0 : Math.round(f.neto * IVA);
+    filas.push([f.numero, f.folio, p.cliente || "", p.rutCliente || "", p.asunto || "", f.neto, iva, f.neto + iva, p.oc || "", mes]);
+  });
+  const neto = fs.reduce((t, f) => t + f.neto, 0);
+  filas.push([]); filas.push(["", "", "", "", "Total neto del mes", neto]); filas.push(["", "", "", "", `PPM estimado (${(PPM * 100).toLocaleString("es-CL")} %)`, Math.round(neto * PPM)]);
+  const celda = (v) => { const t = String(v ?? ""); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const csv = "\ufeff" + filas.map((r) => r.map(celda).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `obra-clara-facturas-${mes}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
 function verDoc(folio) { verFolio = folio; ir("doc"); }
 function anotarOc(folio) {
   const p = D.presupuestos.find((x) => x.folio === folio);
